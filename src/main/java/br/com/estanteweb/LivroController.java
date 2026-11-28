@@ -1,6 +1,7 @@
 package br.com.estanteweb;
 
 import java.util.List;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -133,7 +134,10 @@ public class LivroController {
     }
 
     @GetMapping("/livros/{id}/editar")
-    public String editar(@PathVariable Long id, Model model){
+    public String editar(@PathVariable Long id, Model model, HttpSession session){
+        if (session.getAttribute("usuarioLogado") == null) {
+            return "redirect:/login";
+        }
         model.addAttribute("livro", buscarOu404(id));
         return "livro-editar";
     }
@@ -145,7 +149,12 @@ public class LivroController {
             @RequestParam String autor,
             @RequestParam int ano,
             @RequestParam double preco,
-            Model model){
+            Model model,
+            HttpSession session){
+
+        if (session.getAttribute("usuarioLogado") == null) {
+            return "redirect:/login";
+        }
 
         buscarOu404(id);
 
@@ -168,13 +177,13 @@ public class LivroController {
         return "redirect:/livros/" + id;
     }
 
-    @GetMapping("/livros/{id}/remover")
+    @GetMapping("/livros/{id}/excluir")
     public String confirmarRemocao(@PathVariable Long id, Model model){
         model.addAttribute("livro", buscarOu404(id));
         return "livro-remover";
     }
 
-    @PostMapping("/livros/{id}/remover")
+    @PostMapping("/livros/{id}/excluir")
     public String remover(@PathVariable Long id){
         if (repoLivros.excluir(id) == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

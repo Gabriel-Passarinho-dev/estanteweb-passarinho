@@ -14,9 +14,11 @@
         <p>${livro.ano}</p>
         <p>${livro.preco}</p>
 
-        <p>
-            <a href="/livros/${livro.id?c}/editar">Corrigir livro</a> |
-            <a href="/livros/${livro.id?c}/remover">Remover livro</a>
-        </p>
+        <#if usuarioLogado??>
+            <p>
+                <a href="/livros/${livro.id?c}/editar">Editar</a> |
+                <a href="/livros/${livro.id?c}/excluir">Excluir</a>
+            </p>
+        </#if>
     </body>
 </html>

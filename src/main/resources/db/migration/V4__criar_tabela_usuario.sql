@@ -1,0 +1,9 @@
+CREATE TABLE usuario (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100),
+    email VARCHAR(255) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL
+);
+
+INSERT INTO usuario (nome, email, senha)
+VALUES ('Marta', 'marta@estanteweb.com', 'estante123');

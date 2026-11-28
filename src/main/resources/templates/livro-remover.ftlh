@@ -16,7 +16,7 @@
 
     <p>Esta ação não pode ser desfeita.</p>
 
-    <form action="/livros/${livro.id?c}/remover" method="post">
+    <form action="/livros/${livro.id?c}/excluir" method="post">
         <button type="submit">Confirmar remoção</button>
         <a href="/livros/${livro.id?c}">Desistir</a>
     </form>
