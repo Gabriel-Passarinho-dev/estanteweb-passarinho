@@ -24,13 +24,36 @@ public class SugestaoRepository {
     }
 
     public List<Sugestao> listarTodas() {
-        String sql = "SELECT * FROM sugestao";
+        return buscar(null, null);
+    }
+
+    public List<Sugestao> buscar(String nomeCliente, String livroSugerido) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM sugestao WHERE 1 = 1");
+        List<Object> parametros = new ArrayList<>();
+
+        if (nomeCliente != null && !nomeCliente.isBlank()) {
+            sql.append(" AND nome_cliente LIKE ? ESCAPE '!' ");
+            parametros.add(padraoLiteral(nomeCliente));
+        }
+        if (livroSugerido != null && !livroSugerido.isBlank()) {
+            sql.append(" AND livro_sugerido LIKE ? ESCAPE '!' ");
+            parametros.add(padraoLiteral(livroSugerido));
+        }
+
         List<Map<String, Object>> linhas =
-                jdbcTemplate.queryForList(sql);
+                jdbcTemplate.queryForList(sql.toString(), parametros.toArray());
         List<Sugestao> sugestoes = new ArrayList<>();
         for (Map<String, Object> linha : linhas) {
             sugestoes.add(Sugestao.deMap(linha));
         }
         return sugestoes;
+    }
+
+    private String padraoLiteral(String termo) {
+        String escapado = termo.trim()
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
+        return "%" + escapado + "%";
     }
 }

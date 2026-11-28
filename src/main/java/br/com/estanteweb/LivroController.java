@@ -1,6 +1,7 @@
 package br.com.estanteweb;
 
 import java.util.List;
+import java.util.Comparator;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -51,18 +52,28 @@ public class LivroController {
 
     @GetMapping(value = "/livros/html", produces = "text/html")
     public String listarHtml(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String autor,
             @RequestParam(required = false) String ordem,
             Model model) {
 
-        List<Livro> livros;
-
-        if (ordem == null || ordem.isBlank()) {
-            livros = repoLivros.listarTodos();
-        } else {
-            livros = repoLivros.listarOrdenadoPor(ordem);
+        List<Livro> livros = repoLivros.buscar(q, autor);
+        if (ordem != null && !ordem.isBlank()) {
+            Comparator<Livro> comparador = switch (ordem) {
+                case "titulo" -> Comparator.comparing(Livro::getTitulo, String.CASE_INSENSITIVE_ORDER);
+                case "autor" -> Comparator.comparing(Livro::getAutor, String.CASE_INSENSITIVE_ORDER);
+                case "ano" -> Comparator.comparingInt(Livro::getAno);
+                case "preco" -> Comparator.comparingDouble(Livro::getPreco);
+                default -> null;
+            };
+            if (comparador != null) {
+                livros.sort(comparador);
+            }
         }
 
         model.addAttribute("livros", livros);
+        model.addAttribute("q", q);
+        model.addAttribute("autor", autor);
 
         return "livros";
     }
